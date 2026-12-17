@@ -75,6 +75,9 @@ struct ChatView: View {
   @State private var inputMessage: String = ""
   @State var apolloSubscription: Apollo.Cancellable?
   @State private var showingSheet: Bool = false
+  @State private var inputSearch: String = ""
+  @State private var searchMessages: [MessagesQuery.Data.Message] = []
+  @State private var showSearch: Bool = false
 
   private var currentChat: ChatsQuery.Data.Chat? {
     chatsList.first { $0.association?.id == chatOpen }
@@ -151,7 +154,9 @@ struct ChatView: View {
 
   func sendMessage() {
     var replyId: GraphQLNullable<Int> = nil
-    if replyingId != -1 { replyId = GraphQLNullable<Int>(integerLiteral: replyingId) }
+    if replyingId != -1 {
+      replyId = GraphQLNullable<Int>(integerLiteral: replyingId)
+    }
     Network.shared.apollo.perform(mutation: SendMessageMutation(input: SendMessageInput(content: inputMessage, associationId: currentChat?.association?.id ?? 0, attachments: [], replyId: replyId))) { result in
       switch result {
       case .success:
@@ -228,11 +233,9 @@ struct ChatView: View {
       apolloSubscription = Network.shared.apollo.subscribe(subscription: UpdateMessagesSubscription()) { result in
         switch result {
         case let .success(graphQLResult):
-          if let message = graphQLResult.data?.onMessage.message {
-            if chatOpen != -1, currentChat?.id == message.chatId {
-              let newMessage = convertToMessage(subscriptionObject: message)
-              chatMessages.append(newMessage)
-            }
+          if let message = graphQLResult.data?.onMessage.message, chatOpen != -1, currentChat?.id == message.chatId {
+            let newMessage = convertToMessage(subscriptionObject: message)
+            chatMessages.append(newMessage)
           }
         case let .failure(error):
           print("Failed to subscribe \(error)")
@@ -260,10 +263,8 @@ struct ChatView: View {
     _ = Network.shared.apollo.subscribe(subscription: DeletedMessageSubscription()) { result in
       switch result {
       case let .success(graphQLResult):
-        if let messageId = graphQLResult.data?.onDeleteMessage.id {
-          if let index = chatMessages.firstIndex(where: { $0.id == messageId }) {
-            chatMessages.remove(at: index)
-          }
+        if let messageId = graphQLResult.data?.onDeleteMessage.id, let index = chatMessages.firstIndex(where: { $0.id == messageId }) {
+          chatMessages.remove(at: index)
         }
       case let .failure(error):
         print("Failed to subscribe \(error)")
@@ -286,14 +287,29 @@ struct ChatView: View {
       case let .success(graphQLResult):
         if let userId = graphQLResult.data?.onUserStatus.id,
            let status = graphQLResult.data?.onUserStatus.status,
-           let index = store.coreUsers?.firstIndex(where: { $0.id == userId })
+           let index = store.coreUsers?.firstIndex(where: { $0.id == userId }),
+           let existingUser = store.coreUsers?[index]
         {
-          if let existingUser = store.coreUsers?[index] {
-            store.coreUsers?[index] = updateStatus(for: existingUser, to: status)
-          }
+          store.coreUsers?[index] = updateStatus(for: existingUser, to: status)
         }
       case let .failure(error):
         print("Failed to subscribe \(error)")
+      }
+    }
+  }
+
+  func getSearch() {
+    var search = MessagesSearch()
+    search.query = GraphQLNullable<String>(stringLiteral: inputSearch)
+    Network.shared.apollo.fetch(query: MessagesQuery(input: InfiniteMessagesInput(associationId: chatOpen, position: GraphQLNullable(ScrollPosition.top), search: GraphQLNullable(search), limit: 60)), cachePolicy: .fetchIgnoringCacheData) { result in
+      switch result {
+      case let .success(graphQLResult):
+        if let unwrapped = graphQLResult.data {
+          searchMessages = unwrapped.messages.reversed()
+          showSearch = true
+        }
+      case let .failure(error):
+        print("Failure! Error: \(error)")
       }
     }
   }
@@ -308,12 +324,12 @@ struct ChatView: View {
     inputMessage = ""
   }
 
-  func previousMessage(for message: MessagesQuery.Data.Message)
+  func previousMessage(for message: MessagesQuery.Data.Message, messages: [MessagesQuery.Data.Message])
     -> MessagesQuery.Data.Message?
   {
-    guard let index = chatMessages.firstIndex(where: { $0.id == message.id }),
+    guard let index = messages.firstIndex(where: { $0.id == message.id }),
           index > 0 else { return nil }
-    return chatMessages[index - 1]
+    return messages[index - 1]
   }
 
   var body: some View {
@@ -324,7 +340,7 @@ struct ChatView: View {
             ForEach(chatMessages, id: \.id) { message in
               ChatMessageView(
                 message: message,
-                previousMessage: previousMessage(for: message),
+                previousMessage: previousMessage(for: message, messages: chatMessages),
                 chatOpen: chatOpen,
                 scrollProxy: proxy,
                 focusedField: $focusedField,
@@ -398,6 +414,32 @@ struct ChatView: View {
           }).padding(EdgeInsets(top: 0, leading: 0, bottom: 10, trailing: 10))
         }
       }
+
+      .inspector(isPresented: $showSearch) {
+        List {
+          ForEach(searchMessages, id: \.id) { message in
+            ChatMessageView(
+              message: message,
+              previousMessage: previousMessage(for: message, messages: searchMessages),
+              chatOpen: chatOpen,
+              scrollProxy: nil,
+              focusedField: $focusedField,
+              unread: message.id == unreadId,
+              onReplyClick: handleReplyClick,
+              editingId: $editingId,
+              readBy: getReaders(for: message.id),
+              userCount: currentChat?.users.count ?? 0,
+              isReadByAll: message.id == readByAll,
+              onInputClear: handleInputClear
+            )
+          }.listRowSeparator(.hidden)
+        }.scrollContentBackground(.hidden).inspectorColumnWidth(min: 240, ideal: 300, max: 500)
+      }
+      .searchable(text: $inputSearch)
+      .onSubmit(of: .search) {
+        getSearch()
+      }
+
       .navigationTitle(currentChat?.recipient?.username ?? currentChat?.name ?? "Chat name error")
       .environment(\.openURL, OpenURLAction { url in
         if url.scheme == "mention" {
@@ -450,6 +492,8 @@ struct ChatView: View {
       userStatusSubscription()
     }
     .onChange(of: chatOpen) {
+      showSearch = false
+      inputSearch = ""
       getChat(chatId: chatOpen)
     }
     .onDisappear {

@@ -8,26 +8,50 @@
 import SwiftUI
 
 enum DateUtils {
-  static func dateFormat(_ date: String?) -> String {
+  private static let formatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSZZZZZ"
-    
-    guard let date = formatter.date(from: date ?? "") else {
-      return "Invalid Date"
-    }
-    
+    return formatter
+  }()
+
+  private static let longFormatter: DateFormatter = {
+    let formatter = DateFormatter()
     formatter.dateFormat = "dd/MM/yyyy HH:mm:ss"
-    return formatter.string(from: date)
-  }
-  
-  static func relativeFormat(_ date: String?) -> String {
+    return formatter
+  }()
+
+  private static let shortFormatter: DateFormatter = {
     let formatter = DateFormatter()
-    formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSZZZZZ"
-    
-    guard let date = formatter.date(from: date ?? "") else {
+    formatter.dateFormat = "dd MMMM yyyy"
+    return formatter
+  }()
+
+  static func parse(_ date: String?) -> Date? {
+    guard let date else { return nil }
+    return formatter.date(from: date)
+  }
+
+  static func dateFormat(_ date: String?) -> String {
+    guard let date = parse(date) else {
       return "Invalid Date"
     }
-    
+
+    return longFormatter.string(from: date)
+  }
+
+  static func shortDateFormat(_ date: String?) -> String {
+    guard let date = parse(date) else {
+      return "Invalid Date"
+    }
+
+    return shortFormatter.string(from: date)
+  }
+
+  static func relativeFormat(_ date: String?) -> String {
+    guard let date = parse(date) else {
+      return "Invalid Date"
+    }
+
     let relFormatter = RelativeDateTimeFormatter()
     relFormatter.unitsStyle = .full
     return relFormatter.localizedString(for: date, relativeTo: Date.now)

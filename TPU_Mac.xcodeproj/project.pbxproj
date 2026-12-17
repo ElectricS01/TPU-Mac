@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		482506BC2F74927E00C9B7EB /* ProfileStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 482506BB2F74927E00C9B7EB /* ProfileStatus.swift */; };
+		484B889230D4481100B0FC66 /* UsersSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484B889130D4480D00B0FC66 /* UsersSidebar.swift */; };
+		484B889430D44D9B00B0FC66 /* ChatSpacer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484B889330D44D9800B0FC66 /* ChatSpacer.swift */; };
+		484B889630D458C800B0FC66 /* MessageUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 484B889530D458C600B0FC66 /* MessageUtils.swift */; };
 		4899A7832FB1A39B00E9E43B /* Friends.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4899A7822FB1A39400E9E43B /* Friends.swift */; };
 		48D23D9E2F751CE400C88793 /* UserSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48D23D9D2F751CE400C88793 /* UserSheetView.swift */; };
 		C4060AC42B8C10A600236E0E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4060AC32B8C10A600236E0E /* HomeView.swift */; };
@@ -62,6 +65,9 @@
 
 /* Begin PBXFileReference section */
 		482506BB2F74927E00C9B7EB /* ProfileStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStatus.swift; sourceTree = "<group>"; };
+		484B889130D4480D00B0FC66 /* UsersSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsersSidebar.swift; sourceTree = "<group>"; };
+		484B889330D44D9800B0FC66 /* ChatSpacer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSpacer.swift; sourceTree = "<group>"; };
+		484B889530D458C600B0FC66 /* MessageUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageUtils.swift; sourceTree = "<group>"; };
 		4899A7822FB1A39400E9E43B /* Friends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Friends.swift; sourceTree = "<group>"; };
 		48D23D9D2F751CE400C88793 /* UserSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSheetView.swift; sourceTree = "<group>"; };
 		C4060AC32B8C10A600236E0E /* HomeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -227,6 +233,8 @@
 		C4B507C52F517596004EE562 /* Comms */ = {
 			isa = PBXGroup;
 			children = (
+				484B889330D44D9800B0FC66 /* ChatSpacer.swift */,
+				484B889130D4480D00B0FC66 /* UsersSidebar.swift */,
 				C4FD79E22CABE2ED00A6FDEB /* ChatView.swift */,
 				C461D9D12F46617F00E566DE /* ChatMessage.swift */,
 				C49FC7E42F4EEA6400987EEC /* UserRow.swift */,
@@ -237,6 +245,7 @@
 		C4B507C62F517843004EE562 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				484B889530D458C600B0FC66 /* MessageUtils.swift */,
 				4899A7822FB1A39400E9E43B /* Friends.swift */,
 				C47699552F59802E00A8F437 /* DateUtils.swift */,
 				C4B507CA2F517885004EE562 /* EmojiMapper.swift */,
@@ -405,10 +414,13 @@
 				48D23D9E2F751CE400C88793 /* UserSheetView.swift in Sources */,
 				C49FC7E52F4EEA6400987EEC /* UserRow.swift in Sources */,
 				C4B507CD2F517A54004EE562 /* ProfilePicture.swift in Sources */,
+				484B889230D4481100B0FC66 /* UsersSidebar.swift in Sources */,
 				C4FD79E32CABE2ED00A6FDEB /* ChatView.swift in Sources */,
 				C4FE71582AD3F47B003E4DC0 /* NetworkInterceptorProvider.swift in Sources */,
 				C4D7E5062AF4D4FC008308CA /* CommsView.swift in Sources */,
 				C4060AC42B8C10A600236E0E /* HomeView.swift in Sources */,
+				484B889630D458C800B0FC66 /* MessageUtils.swift in Sources */,
+				484B889430D44D9B00B0FC66 /* ChatSpacer.swift in Sources */,
 				C47699562F59802E00A8F437 /* DateUtils.swift in Sources */,
 				C45099152ACFFA7F00FA9247 /* TPU_MacApp.swift in Sources */,
 				C44AE4152E93836300EB7230 /* SettingsView.swift in Sources */,
@@ -608,7 +620,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.4.6;
+				MARKETING_VERSION = 0.4.7;
 				PRODUCT_BUNDLE_IDENTIFIER = "ElectricS01.TPU-Mac";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -658,7 +670,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.4.6;
+				MARKETING_VERSION = 0.4.7;
 				PRODUCT_BUNDLE_IDENTIFIER = "ElectricS01.TPU-Mac";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

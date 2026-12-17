@@ -15,7 +15,7 @@ struct ChatMessageView: View {
   let message: MessagesQuery.Data.Message
   let previousMessage: MessagesQuery.Data.Message?
   let chatOpen: Int
-  let scrollProxy: ScrollViewProxy
+  let scrollProxy: ScrollViewProxy?
   @FocusState.Binding var focusedField: FocusedField?
   let unread: Bool
   let onReplyClick: (Int) -> Void
@@ -63,7 +63,7 @@ struct ChatMessageView: View {
   }
 
   func merge(message: MessagesQuery.Data.Message, previousMessage: MessagesQuery.Data.Message?) -> Bool {
-    if message.userId == previousMessage?.userId, message.replyId == nil, previousMessage?.type == .message {
+    if message.userId == previousMessage?.userId, message.replyId == nil, previousMessage?.type == .message, !MessageUtils.isDifferentDay(message, previousMessage) {
       return false
     }
     return true
@@ -133,14 +133,15 @@ struct ChatMessageView: View {
     if unread {
       HStack {
         VStack { Divider().background(.red) }
-        Text("New Message").foregroundStyle(.red)
+        Text("New Message").font(.caption).foregroundStyle(.red).fixedSize()
         VStack { Divider().background(.red) }
       }
     }
+    ChatSpacer(message: message, previousMessage: previousMessage)
     VStack {
       if message.type == .message, message.reply != nil {
         Button(action: {
-          scrollProxy.scrollTo(message.replyId)
+          scrollProxy?.scrollTo(message.replyId)
         }) {
           HStack {
             Image(systemName: "arrow.turn.up.right").frame(width: 16, height: 16)
@@ -215,10 +216,10 @@ struct ChatMessageView: View {
                   focusedField = .sending
                 })
               #endif
-                  .onSubmit {
-                    editMessage()
-                  }
-                  .textFieldStyle(RoundedBorderTextFieldStyle())
+                .onSubmit {
+                  editMessage()
+                }
+                .textFieldStyle(RoundedBorderTextFieldStyle())
             }
             ForEach(message.embeds, id: \.self) { embed in
               HStack(alignment: .top) {
@@ -313,44 +314,46 @@ struct ChatMessageView: View {
           }
         }
         #if os(macOS)
-          HStack {
-            if hovered {
-              Spacer()
-              Button(action: {
-                onReplyClick(message.id)
-              }) {
-                Image(systemName: "arrowshape.turn.up.left.fill").frame(width: 16, height: 16)
-              }.buttonStyle(.borderless).frame(width: 20, height: 20)
-              if message.type == .message {
-                if store.coreUser?.id == message.userId {
-                  Button(action: {
-                    deleteMessage(messageId: message.id)
-                  }) {
-                    Image(systemName: "trash.fill").frame(width: 16, height: 16)
-                  }.buttonStyle(.borderless).frame(width: 20, height: 20)
-                }
+          if scrollProxy != nil {
+            HStack {
+              if hovered {
+                Spacer()
                 Button(action: {
-                  pinMessage(messageId: message.id, pinned: message.pinned)
+                  onReplyClick(message.id)
                 }) {
-                  Image(systemName: message.pinned ? "pin.slash.fill" : "pin.fill").frame(width: 16, height: 16)
+                  Image(systemName: "arrowshape.turn.up.left.fill").frame(width: 16, height: 16)
                 }.buttonStyle(.borderless).frame(width: 20, height: 20)
-                if store.coreUser?.id == message.userId {
+                if message.type == .message {
+                  if store.coreUser?.id == message.userId {
+                    Button(action: {
+                      deleteMessage(messageId: message.id)
+                    }) {
+                      Image(systemName: "trash.fill").frame(width: 16, height: 16)
+                    }.buttonStyle(.borderless).frame(width: 20, height: 20)
+                  }
                   Button(action: {
-                    if editingId != message.id {
-                      editingId = message.id
-                      editingMessage = message.content ?? ""
-                      focusedField = .editing
-                    } else {
-                      editingId = -1
-                      focusedField = .sending
-                    }
+                    pinMessage(messageId: message.id, pinned: message.pinned)
                   }) {
-                    Image(systemName: "pencil").frame(width: 16, height: 16)
+                    Image(systemName: message.pinned ? "pin.slash.fill" : "pin.fill").frame(width: 16, height: 16)
                   }.buttonStyle(.borderless).frame(width: 20, height: 20)
+                  if store.coreUser?.id == message.userId {
+                    Button(action: {
+                      if editingId != message.id {
+                        editingId = message.id
+                        editingMessage = message.content ?? ""
+                        focusedField = .editing
+                      } else {
+                        editingId = -1
+                        focusedField = .sending
+                      }
+                    }) {
+                      Image(systemName: "pencil").frame(width: 16, height: 16)
+                    }.buttonStyle(.borderless).frame(width: 20, height: 20)
+                  }
                 }
               }
-            }
-          }.frame(width: 104, height: 20)
+            }.frame(width: 104, height: 20)
+          }
         #endif
         if isReadByAll {
           Image(systemName: "checkmark.circle.fill").frame(width: 20, height: 20)
@@ -441,7 +444,7 @@ struct ChatMessageView: View {
 
         case "message":
           if let id = Int(url.host ?? "") {
-            scrollProxy.scrollTo(id)
+            scrollProxy?.scrollTo(id)
           }
           return .handled
 
